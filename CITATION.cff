@@ -4,7 +4,7 @@ title: >-
   MATLAB code for Marine Heatwaves Drive Phytoplankton Biomass Collapse and Community Size Miniaturization in the South China Sea Upwelling Systems
 message: >-
   Please cite this software and identify the Git commit you used.
-  The associated manuscript is under revision at ICES Journal of Marine Science.
+  The associated manuscript has been submitted to ICES Journal of Marine Science.
 authors:
   - family-names: Lu
     given-names: Naiqiang
@@ -36,4 +36,4 @@ references:
         given-names: Pu
       - family-names: Shen
         given-names: Chunyan
-    notes: Revised manuscript submitted to ICES Journal of Marine Science (R2).
+    notes: Manuscript submitted to ICES Journal of Marine Science.
