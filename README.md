@@ -51,10 +51,10 @@ Download the study datasets from the providers below. The mixed-layer heat budge
 
 ## Related code and methods
 
-- **MHW detection** — [Zhao & Marin (2019), A MATLAB toolbox to detect and analyze marine heatwaves](https://doi.org/10.21105/joss.01124).
-- **Chlorophyll size distribution (CSD)** — [Waga et al. (2019)](https://doi.org/10.1029/2019GL085150) describe the CSD model and its original MATLAB implementation.
+- **MHW detection** — [Zhao & Marin (2019)](https://doi.org/10.21105/joss.01124)
+- **Chlorophyll size distribution (CSD)** — [Waga et al. (2019)](https://doi.org/10.1029/2019GL085150)
 - **Quasi-analytical algorithm (QAA v6)** — [MATLAB implementation](https://github.com/wendian02/QAA_v6) · [Lee et al. (2002)](https://doi.org/10.1364/AO.41.005755) · [Lee et al. (2013)](https://doi.org/10.1002/jgrc.20308)
-- **Mixed-layer heat budget** — [Zhang et al. (2023), Vertical structures of marine heatwaves](https://doi.org/10.1038/s41467-023-42219-0) · [Original MATLAB repository](https://github.com/scsio-ying/mhw).
+- **Mixed-layer heat budget** — [Zhang et al. (2023)](https://doi.org/10.1038/s41467-023-42219-0) · [Original MATLAB repository](https://github.com/scsio-ying/mhw)
 
 ## Citation
 
