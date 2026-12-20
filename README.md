@@ -53,9 +53,7 @@ Download the study datasets from the providers below. The mixed-layer heat budge
 
 - **MHW detection** — [Zhao & Marin (2019), A MATLAB toolbox to detect and analyze marine heatwaves](https://doi.org/10.21105/joss.01124).
 - **Chlorophyll size distribution (CSD)** — [Waga et al. (2019)](https://doi.org/10.1029/2019GL085150) describe the CSD model and its original MATLAB implementation.
-- **Quasi-analytical algorithm (QAA v6)** — [MATLAB implementation](https://github.com/wendian02/QAA_v6). The algorithm and its development are described in the following papers.
-  - Lee et al. (2002). [Deriving inherent optical properties from water color: a multiband quasi-analytical algorithm for optically deep waters](https://doi.org/10.1364/AO.41.005755). *Applied Optics*.
-  - Lee et al. (2013). [Penetration of UV-visible solar radiation in the global oceans: Insights from ocean color remote sensing](https://doi.org/10.1002/jgrc.20308). *Journal of Geophysical Research: Oceans*.
+- **Quasi-analytical algorithm (QAA v6)** — [MATLAB implementation](https://github.com/wendian02/QAA_v6) · [Lee et al. (2002)](https://doi.org/10.1364/AO.41.005755) · [Lee et al. (2013)](https://doi.org/10.1002/jgrc.20308)
 - **Mixed-layer heat budget** — [Zhang et al. (2023), Vertical structures of marine heatwaves](https://doi.org/10.1038/s41467-023-42219-0) · [Original MATLAB repository](https://github.com/scsio-ying/mhw).
 
 ## Citation
