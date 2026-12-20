@@ -26,13 +26,13 @@ We examined phytoplankton biomass and size structure during marine heatwaves (MH
 
 The code was developed in **MATLAB R2024a/R2024b**. We recommend **MATLAB R2024a or later**.
 
-- **Required** — [Statistics and Machine Learning Toolbox](https://www.mathworks.com/products/statistics.html) and [M_Map (m_map)](https://www.eoas.ubc.ca/~rich/map.html).
+- **Required** — [Statistics and Machine Learning Toolbox](https://www.mathworks.com/products/statistics.html), [Image Processing Toolbox](https://www.mathworks.com/products/image.html), and [M_Map (m_map)](https://www.eoas.ubc.ca/~rich/map.html).
 
 Select **Code → Download ZIP**, extract the archive and open one analysis folder at a time in MATLAB. Add M_Map to the MATLAB path and update the file paths in the scripts before running them.
 
 ## Data sources
 
-Download the study datasets from the providers below. The mixed-layer heat budget example in Folder 10 uses [data from the original code repository](https://github.com/scsio-ying/mhw/tree/main/data) of [Zhang et al. (2023)](https://doi.org/10.1038/s41467-023-42219-0).
+Download the study datasets from the providers below. The mixed-layer heat budget analysis follows the method described by [Zhang et al. (2023)](https://doi.org/10.1038/s41467-023-42219-0).
 
 | Variable and sampling | Data access | Dataset or method reference |
 | --- | --- | --- |
