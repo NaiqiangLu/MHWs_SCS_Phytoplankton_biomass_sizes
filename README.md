@@ -27,13 +27,12 @@ We examined phytoplankton biomass and size structure during marine heatwaves (MH
 The code was developed in **MATLAB R2024a/R2024b**. We recommend **MATLAB R2024a or later**.
 
 - **Required** — [Statistics and Machine Learning Toolbox](https://www.mathworks.com/products/statistics.html) and [M_Map (m_map)](https://www.eoas.ubc.ca/~rich/map.html).
-- **Folder 01** also requires [Image Processing Toolbox](https://www.mathworks.com/products/image.html).
 
 Select **Code → Download ZIP**, extract the archive and open one analysis folder at a time in MATLAB. Add M_Map to the MATLAB path and update the file paths in the scripts before running them.
 
 ## Data sources
 
-Download the study datasets from the providers below. Folder 10 includes example data for the heat budget.
+Download the study datasets from the providers below. The mixed-layer heat budget example in Folder 10 uses [data from the original code repository](https://github.com/scsio-ying/mhw/tree/main/data) of [Zhang et al. (2023)](https://doi.org/10.1038/s41467-023-42219-0).
 
 | Variable and sampling | Data access | Dataset or method reference |
 | --- | --- | --- |
@@ -53,7 +52,10 @@ Download the study datasets from the providers below. Folder 10 includes example
 ## Related code and methods
 
 - **MHW detection** — [Zhao & Marin (2019), A MATLAB toolbox to detect and analyze marine heatwaves](https://doi.org/10.21105/joss.01124).
-- **Chlorophyll size distribution (CSD)** — [Waga et al. (2019)](https://doi.org/10.1029/2019GL085150) describe the CSD model and its original MATLAB implementation. See also the [QAA v6 implementation](https://github.com/wendian02/QAA_v6).
+- **Chlorophyll size distribution (CSD)** — [Waga et al. (2019)](https://doi.org/10.1029/2019GL085150) describe the CSD model and its original MATLAB implementation.
+- **Quasi-analytical algorithm (QAA v6)** — [MATLAB implementation](https://github.com/wendian02/QAA_v6). The algorithm and its development are described in the following papers.
+  - Lee et al. (2002). [Deriving inherent optical properties from water color: a multiband quasi-analytical algorithm for optically deep waters](https://doi.org/10.1364/AO.41.005755). *Applied Optics*.
+  - Lee et al. (2013). [Penetration of UV-visible solar radiation in the global oceans: Insights from ocean color remote sensing](https://doi.org/10.1002/jgrc.20308). *Journal of Geophysical Research: Oceans*.
 - **Mixed-layer heat budget** — [Zhang et al. (2023), Vertical structures of marine heatwaves](https://doi.org/10.1038/s41467-023-42219-0) · [Original MATLAB repository](https://github.com/scsio-ying/mhw).
 
 ## Citation
