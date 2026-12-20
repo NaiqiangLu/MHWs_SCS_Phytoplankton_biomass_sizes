@@ -1,14 +1,39 @@
 cff-version: 1.2.0
-
-title: MATLAB Codes for South China Sea Marine Heatwave Phytoplankton Biomass and Size Analyses
-
-message: >
-  If you use this repository, please cite the associated Journal of Geophysical Research: Oceans paper.
-
+type: software
+title: >-
+  MATLAB code for Marine Heatwaves Drive Phytoplankton Biomass Collapse and Community Size Miniaturization in the South China Sea Upwelling Systems
+message: >-
+  Please cite this software and identify the Git commit you used.
+  The associated manuscript is under revision at ICES Journal of Marine Science.
 authors:
   - family-names: Lu
     given-names: Naiqiang
-
 repository-code: https://github.com/NaiqiangLu/MHWs_SCS_Phytoplankton_biomass_sizes
-
 license: MIT
+abstract: >-
+  MATLAB routines for marine heatwave detection, phytoplankton biomass and size
+  structure, and physical conditions in South China Sea upwelling systems.
+keywords:
+  - MATLAB
+  - South China Sea
+  - marine heatwaves
+  - upwelling
+  - phytoplankton
+references:
+  - type: unpublished
+    title: >-
+      Marine Heatwaves Drive Phytoplankton Biomass Collapse and Community Size Miniaturization in the South China Sea Upwelling Systems
+    authors:
+      - family-names: Lu
+        given-names: Naiqiang
+      - family-names: Zhou
+        given-names: Yaohui
+      - family-names: Chen
+        given-names: Fajin
+      - family-names: Tao
+        given-names: Han
+      - family-names: Zhang
+        given-names: Pu
+      - family-names: Shen
+        given-names: Chunyan
+    notes: Revised manuscript submitted to ICES Journal of Marine Science (R2).
