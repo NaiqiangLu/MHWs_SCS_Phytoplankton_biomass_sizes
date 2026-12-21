@@ -47,7 +47,7 @@ MLD(~isfinite(MLD) | MLD <= 0) = NaN;
 Kdpar(~isfinite(Kdpar) | Kdpar <= 0) = NaN;
 PAR(~isfinite(PAR) | PAR < 0) = NaN;
 
-% 假设混合层内 Kdpar 为常数，按 Beer–Lambert 定律对深度积分。
+% 假设混合层内 Kdpar 为常数，按 Lambert-Beer 定律对深度积分。
 % 光学深度 tau = Kdpar × MLD，Ibar = PAR × (1 - exp(-tau)) / tau。
 % 用 expm1 减小光学深度接近零时的舍入误差。
 tau = Kdpar .* MLD;
