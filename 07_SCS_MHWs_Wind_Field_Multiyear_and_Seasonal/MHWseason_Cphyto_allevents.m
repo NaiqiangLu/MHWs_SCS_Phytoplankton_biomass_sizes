@@ -1,13 +1,7 @@
-%% =====================================================
-% Extract Cphyto anomaly (%) for every MHW event
-% Region1 : Summer
-% Region2 : Winter
-%% =====================================================
-
+%% 越南近岸夏季和吕宋近岸冬季的逐事件 Cphyto 异常
 clear;clc;
 
-%% ---------------- Cphyto ----------------
-
+%% Cphyto 及其逐日气候态
 load Cphyto_025.mat
 
 Cphyto(Cphyto< 0)=NaN;
@@ -24,13 +18,13 @@ period_plot_v = datevec(studytime);
 
 period_unique = datevec(datenum(2016,1,1):datenum(2016,12,31));
 
+% 按月、日匹配 366 天气候态，闰日单独对应。
 [~,loc_plot] = ismember(period_plot_v(:,2:3),...
                         period_unique(:,2:3),'rows');
 
 mCphyto = squeeze(Cphyto_clim(:,:,loc_plot));
 
-%% ---------------- SST ----------------
-
+%% 识别热浪
 load sst_19822025.mat
 
 [MHW,~,~,~] = detect(...
@@ -44,22 +38,16 @@ load sst_19822025.mat
 
 mhw = MHW{:,:};
 
-%% ---------------- Region ----------------
-
+%% 区域范围
 load sst_Lon_Lat.mat
 
-% -------- Region1 --------
 x1 = find(Lon>=109 & Lon<=111);
 y1 = find(Lat>=10  & Lat<=12);
 
-% -------- Region2 --------
 x2 = find(Lon>=118.5 & Lon<=121);
 y2 = find(Lat>=18    & Lat<=20);
 
-%% =====================================================
-% Region1 Summer
-%% =====================================================
-
+%% 越南近岸夏季
 loc_summer = MHWs_Season_judge(mhw,[6 7 8]);
 
 mhw_summer = mhw(loc_summer,:);
@@ -89,6 +77,7 @@ for k = 1:size(mhw_summer,1)
     mhw_cphyto(mhw_cphyto< 0)=NaN;
     clim_cphyto(clim_cphyto< 0)=NaN;
 
+    % 先算逐日相对异常（%），再取事件期间的平均值。
     rcphyto = nanmean(...
         ((mhw_cphyto-clim_cphyto)./clim_cphyto).*100);
 
@@ -96,10 +85,7 @@ for k = 1:size(mhw_summer,1)
 
 end
 
-%% =====================================================
-% Region2 Winter
-%% =====================================================
-
+%% 吕宋近岸冬季
 loc_winter = MHWs_Season_judge(mhw,[12 1 2]);
 
 mhw_winter = mhw(loc_winter,:);
@@ -136,9 +122,6 @@ for k = 1:size(mhw_winter,1)
 
 end
 
-%% =====================================================
-% Check
-%% =====================================================
-
+%% 有效事件数
 disp(['Region1 Summer Events = ',num2str(length(Region1_CphytoEvent))])
 disp(['Region2 Winter Events = ',num2str(length(Region2_CphytoEvent))])

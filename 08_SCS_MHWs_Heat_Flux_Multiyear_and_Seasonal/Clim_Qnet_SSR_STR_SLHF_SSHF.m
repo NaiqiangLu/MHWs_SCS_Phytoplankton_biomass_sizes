@@ -1,9 +1,9 @@
+% 海表净热通量及四个分量的逐日气候态（1998–2024）
 clc; clear; close all;
 
 data_path = 'G:\第二篇\1998-2024月(daily)平均热通量和降水';
 
 load(fullfile(data_path,'Qnet_interp025_1998_2024.mat'));
-% 变量：热通量 (100×100×9862)
 
 Qnet_clim = daily_climatology(Qnet, ...
                 datetime(1998,1,1), ...

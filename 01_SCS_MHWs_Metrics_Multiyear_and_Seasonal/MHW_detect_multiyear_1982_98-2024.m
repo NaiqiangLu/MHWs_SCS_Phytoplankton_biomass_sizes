@@ -1,33 +1,31 @@
-%% 南海 MHW 多年平均、空间趋势和区域年际变化 
-% 注意：
-% MATLAB R2024a/R2024b。使用 detect.m、mk_test.m、m_map、统计和机器学习工具箱、图像处理工具箱。
-% 统计函数放在脚本末尾，不调用或覆盖原有的 mean_and_trend.m 函数。
-% 数据为 lon × lat × day。图 1、图 2 使用 1998–2024 年，图 3 使用 1982–2024 年。
+%% 南海热浪特征的多年平均、空间趋势和年际变化
+% MATLAB R2024a/R2024b，依赖 detect、mk_test、m_map、统计和机器学习工具箱及图像处理工具箱。
+% SST 维度为经度 × 纬度 × 日期。
 clc; clear; close all;
 
-%% 0. 时间、区域和绘图参数
-dataDir = pwd;                         % sst_Lon_Lat.mat 和各年 sst_YYYY.mat 所在文件夹
-sstYears = 1982:2025;                  % 原始 SST 共 44 年，保留 2025 年供气候态年末窗口使用
-climYears = [1995 2024];               % 日气候态和第 90 百分位阈值的基期
-years = (1982:2024)';                  % 只检测一次，也是图 3 的年份
-mapYears = (1998:2024)';               % 图 1 的多年统计和图 2 的线性回归均限定在这 27 年
-minDuration = 5;                       % 至少连续 5 天达到阈值，和原 detect 的默认值一致
-scsLon = [105 122]; scsLat = [1 23];   % 图 3 的南海区域平均范围
-nboot = 1000;                          % 图 3 的 Bootstrap 重采样次数
+%% 时间、区域及绘图参数
+dataDir = pwd;                         % 坐标文件和逐年 SST 数据目录
+sstYears = 1982:2025;                  % 2025 年用于补齐年末的气候态窗口
+climYears = [1995 2024];               % 逐日气候态和第 90 百分位阈值的基期
+years = (1982:2024)';                  % 区域时间序列
+mapYears = (1998:2024)';               % 空间分布和趋势
+minDuration = 5;                       % 最短持续时间（天）
+scsLon = [105 122]; scsLat = [1 23];   % 南海区域平均范围
+nboot = 1000;                          % 斜率的 Bootstrap 重采样次数
 metric_used = {'Frequency','MeanInt','MaxInt','CumInt','Duration','Days'};
 
-% 图 1 和图 2 的每一行对应一个子图。保留原色标，后续调整 MaxInt 时只改两个矩阵的第 3 行。
+% 色标上下限按 metric_used 的顺序排列。
 clim_mean = [
      1    3.3       % a  Frequency
      0.5  2.1       % b  MeanInt
-     0.5  2.7         % c  MaxInt，所有事件峰值的平均
+     0.5  2.7         % c  MaxInt
      7   26         % d  CumInt
      7   15         % e  Duration
     10   35];       % f  Total Days
 clim_trend = [
     -0.12   0.23    % a  Frequency
     -0.03   0.025   % b  MeanInt
-    -0.04   0.04    % c  MaxInt，年度事件峰值均值的趋势
+    -0.04   0.04    % c  MaxInt
     -0.81   1.22    % d  CumInt
     -0.45   1.07    % e  Duration
     -0.91   3.42];  % f  Total Days
@@ -40,10 +38,10 @@ style.frameWidth = 2; style.curveWidth = 2.5; style.fitWidth = 3;
 style.boxWidth = 1.5; style.barWidth = 1.5; style.dotSize = 1.5;
 style.mapLon = [105 123]; style.mapLat = [0 25]; style.xtick = 106:5:123;
 style.mapPosition = [50 50 1100 900]; style.tsPosition = [100 100 1600 900];
-style.wscs = [107.5 113.5 8.5 13.5];   % 南海西部上升流系统，红框
-style.luzon = [117 121 16.5 21];       % 吕宋上升流系统，黑框
+style.wscs = [107.5 113.5 8.5 13.5];
+style.luzon = [117 121 16.5 21];
 
-%% 1. Loading data，逐年加载 NOAA OI SST V2 数据
+%% 逐年读取 NOAA OISST
 S = load(fullfile(dataDir,'sst_Lon_Lat.mat'),'Lon','Lat');
 Lon = double(S.Lon(:)); Lat = double(S.Lat(:));
 nx = numel(Lon); ny = numel(Lat);
@@ -51,24 +49,23 @@ if any(diff(Lon) <= 0) || any(diff(Lat) <= 0)
     error('Lon 和 Lat 应为升序坐标，请检查 sst_Lon_Lat.mat。');
 end
 sstTime = datenum(sstYears(1),1,1):datenum(sstYears(end),12,31);
-sst_full = nan(nx,ny,numel(sstTime));   % 沿用原脚本的双精度，避免改变检测阈值附近的判定
+sst_full = nan(nx,ny,numel(sstTime));   % 双精度 SST
 for yr = sstYears
     file_here = sprintf('sst_%d',yr);
     S = load(fullfile(dataDir,[file_here '.mat']),file_here);
-    data_here = S.(file_here);         % 逐年读取同名变量，例如 sst_1982
+    data_here = S.(file_here);         % 文件与变量同名
     idx = (datenum(yr,1,1):datenum(yr,12,31)) - sstTime(1) + 1;
     if ~isequal(size(data_here),[nx ny numel(idx)])
         error('%s 应为 %d × %d × %d，请检查经纬度顺序和闰年天数。',file_here,nx,ny,numel(idx));
     end
-    sst_full(:,:,idx) = data_here;     % 将 1982–2025 年的 16071 天依次拼接到第三维
+    sst_full(:,:,idx) = data_here;
 end
 clear S data_here
-sst_full(sst_full < 0 | sst_full > 45) = NaN;   % 剔除温度填充值 FillValue
+sst_full(sst_full < 0 | sst_full > 45) = NaN;   % 剔除 0–45 °C 以外的值
 % save('sst_19822025.mat','sst_full','-v7.3');
 
-%% 2. Detecting MHWs，采用 Hobday et al. (2016) 的事件定义
-% detect 的三组时间依次为原始 SST 时间、气候态基期、热浪检测时段。
-% 保留 1982–2024 年完整的事件表和每日强度，绘制三张图时无需重新运行 detect。
+%% 识别海洋热浪（Hobday et al., 2016）
+% 基期和检测时段分别由 climYears 和 years 指定。
 day0 = datenum(years(1),1,1); day1 = datenum(years(end),12,31);
 mapDay0 = datenum(mapYears(1),1,1); mapDay1 = datenum(mapYears(end),12,31);
 if mapDay0 < day0 || mapDay1 > day1 || day0 < sstTime(1) || day1 > sstTime(end)
@@ -79,67 +76,64 @@ tic
                                day0,day1,'minDuration',minDuration);
 toc
 assert(size(mhw_ts,3) == day1-day0+1,'mhw_ts 的时间长度与检测时段不一致。');
-% 如需另行检测冷浪，调用方式如下，本脚本绘制的三张图只使用 MHW。
+% 冷浪检测示例
 % [MCS,~,m10,mcs_ts] = detect(sst_full,sstTime,datenum(1995,1,1),datenum(2024,12,31),day0,day1,'Event','MCS','Threshold',0.1);
 
-%% 3. 查看前 5 场事件和单格点时间序列（按需取消注释）
-% mhw_onset 和 mhw_end 是数值型 YYYYMMDD，只转换日期列，方便查看。
+%% 事件表和单点时间序列
+% 事件起止日期格式为 YYYYMMDD。
 % first = MHW(1:min(5,height(MHW)),:);
 % first.mhw_onset = datetime(string(first.mhw_onset),'InputFormat','yyyyMMdd');
 % first.mhw_end = datetime(string(first.mhw_end),'InputFormat','yyyyMMdd');
 % disp(first)
-% 输入依次为 SST、事件表、日气候态、90% 阈值、格点位置、SST 起始年和绘图起止日期。
 % figure('Position',[10 10 1000 1000]);
 % event_line(sst_full,MHW,mclim,m90,[1 14],sstYears(1),[2023 1 1],[2024 12 31]);
 % event_line(sst_full,MCS,mclim,m10,[1 2],sstYears(1),[1994 1 1],[1994 12 31],'Event','MCS','Color',[0.5 0.5 1]);
 
-%% 4. Mean states and trends，计算六项指标的多年平均、逐年场和空间趋势
-% annual_data 是 43 年的逐年场。mean_data、annual_map 和 trend_data 只对应 1998–2024 年。
-% 原 mean_and_trend 的 data_start 指输入的 mhw_ts 第一天所在年份，这里分别传入对应年份。
+%% 六项指标的多年平均和逐年统计
+% annual_data 包含全部年份，空间统计只取 mapYears。
 annual_data = other_metrics(mhw_ts,years);
 mapDays = (mapDay0:mapDay1) - day0 + 1;
 mhw_map = mhw_ts(:,:,mapDays);
-% 仅处理原五项指标在 1998 年 1 月 1 日的截断问题，避免把不足 5 天的尾段认作新事件。
+% 截取 1998 年以后的序列时，去除跨年事件中不足 5 天的起始残段。
 mhw_map = trim_first_event(mhw_map,MHW,sst_full,sstTime(1),m90,mapDay0,minDuration);
 [annual_map,mean_data] = other_metrics(mhw_map,mapYears);
 clear mhw_map
 
-% MaxInt 直接读取每场事件的 int_max。图 1 对全部事件等权，图 2、图 3 在每个格点每年内对事件等权。
-% count_MaxInt 保存每个格点每年的有效事件数，可用于核查各年样本数。
+% MaxInt 取各场热浪的 int_max。多年平均按事件等权，年度值在年内按事件等权。
+% count_MaxInt 记录各格点每年的有效事件数。
 isMapYear = ismember(years,mapYears);
 [mean_data{3},annual_data{3},count_MaxInt] = event_peak_means(MHW,nx,ny,years,isMapYear);
 annual_map{3} = annual_data{3}(:,:,isMapYear);
 trend_data = cell(1,6); p_data = cell(1,6);
 for k = 1:numel(metric_used)
-    % 每个格点只用 1998–2024 年的逐年指标回归。p_data 为原图使用的显著性标记，1 表示显著。
+    % 逐格拟合年际趋势，p_data 为显著性标记。
     [trend_data{k},p_data{k}] = grid_trend(annual_map{k},mapYears,isfinite(mean_data{1}),strcmp(metric_used{k},'MaxInt'));
 end
-% 保留原有变量名。annual_MaxInt 等逐年变量为 43 年，annual_map{3} 则是供图 2c 回归的 27 年。
 [mean_Frequency,mean_MeanInt,mean_MaxInt,mean_CumInt,mean_Duration,mean_Days] = mean_data{:};
 [annual_Frequency,annual_MeanInt,annual_MaxInt,annual_CumInt,annual_Duration,annual_Days] = annual_data{:};
 [trend_Frequency,trend_MeanInt,trend_MaxInt,trend_CumInt,trend_Duration,trend_Days] = trend_data{:};
 [p_Frequency,p_MeanInt,p_MaxInt,p_CumInt,p_Duration,p_Days] = p_data{:};
 
-%% 5. Figure 1 和 Figure 2，多年平均及线性趋势空间分布
-% 调整色标后只需依次运行第 0 节和本节，无需重新检测。两图均为 2 × 3 布局，趋势图叠加显著性黑点。
+%% 多年平均和线性趋势分布（1998–2024）
+% 黑点标出趋势显著的格点。
 fig1 = plot_maps(Lon,Lat,mean_data,clim_mean,title_mean,{},style);
 fig2 = plot_maps(Lon,Lat,trend_data,clim_trend,title_trend,p_data,style);
 
-%% 6. Figure 3，南海区域年际变化及趋势分析
-% 每年先得到格点指标，再对 105°–122°E、1°–23°N 内的有效格点等权平均。
-% MaxInt 每个格点每年只贡献一个平均峰值。无事件的格点年为 NaN，不将其补为 0。
+%% 南海区域年际变化（1982–2024）
+% 按年对区域内有效格点等权平均。
+% 无热浪年份的格点最大强度记为 NaN。
 x = find(Lon >= scsLon(1) & Lon <= scsLon(2));
 y = find(Lat >= scsLat(1) & Lat <= scsLat(2));
 if isempty(x) || isempty(y)
     error('南海区域与输入经纬度没有交集。');
 end
-plotOrder = [1 6 5 4 3 2];             % 图 3 的 e 为 MaxInt，f 为 MeanInt
+plotOrder = [1 6 5 4 3 2];             % 第 5、6 个子图依次为最大强度和平均强度
 regional = nan(numel(years),6);
 for k = 1:6
     tmp = annual_data{plotOrder(k)}(x,y,:);
     regional(:,k) = reshape(mean(tmp,[1 2],'omitnan'),[],1);
 end
-% 提取南海年际平均指标。下列六列与图 3 的黑色折线逐年对应，方便直接复制。
+% 六项指标的区域年平均序列
 frequency = regional(:,1); days = regional(:,2); duration = regional(:,3);
 cumint = regional(:,4); maxint = regional(:,5); meanint = regional(:,6);
 SCS_annual = table(years,frequency,days,duration,cumint,maxint,meanint, ...

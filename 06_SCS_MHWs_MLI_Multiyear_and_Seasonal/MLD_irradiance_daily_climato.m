@@ -1,3 +1,4 @@
+% 混合层平均辐照度逐日气候态（1998–2024）
 clc; clear; close all;
 
 data_path = 'E:\第二篇\ML_irradiance';

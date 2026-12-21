@@ -1,19 +1,7 @@
-%% ============================================================
-%  Extract Wind Speed anomaly for every MHW event
-%  Region1 : Summer (109-111E,10-12N)
-%  Region2 : Winter (118.5-121E,18-20N)
-%
-%  Output:
-%  Region1_WindEvent
-%  Region2_WindEvent
-%
-%  每一个元素对应一次MHW事件期间平均风速异常(m/s)
-% =============================================================
-
+%% 越南近岸夏季和吕宋近岸冬季的逐事件风速异常
 clear;clc;close all
 
-%% Wind
-
+%% 风速及逐日气候态
 load CCMP_wind1998_2024.mat
 load climWind_1998_2024.mat
 
@@ -23,13 +11,13 @@ period_plot_v = datevec(studytime);
 
 period_unique = datevec(datenum(2016,1,1):datenum(2016,12,31));
 
+% 按月、日匹配 366 天气候态，闰日单独对应。
 [~,loc_plot] = ismember(period_plot_v(:,2:3),...
                         period_unique(:,2:3),'rows');
 
 mWindS = squeeze(ws_clim(:,:,loc_plot));
 
-%% MHW
-
+%% 识别热浪
 load sst_19822025.mat
 
 [MHW,smclim,m90,mhw_ts] = detect(...
@@ -48,8 +36,7 @@ season = [3 4 5;
           9 10 11;
           12 1 2];
 
-%% Region
-
+%% 区域范围
 load sst_Lon_Lat.mat
 
 x1 = find(Lon>=109 & Lon<=111);
@@ -58,22 +45,19 @@ y1 = find(Lat>=10  & Lat<=12);
 x2 = find(Lon>=118.5 & Lon<=121);
 y2 = find(Lat>=18    & Lat<=20);
 
-%% 保存所有事件
-
+%% 事件序列
 Region1_WindEvent = [];
 
 Region2_WindEvent = [];
 
-%% ============================================================
-% Four seasons
-%% ============================================================
-
+%% 逐格提取事件
 for seasonal = 1:4
 
     loc_plot = MHWs_Season_judge(mhw,season(seasonal,:));
 
     mhw_season = mhw(loc_plot,:);
 
+    % 事件表第 8、9 列为格点索引。
     loc_full = unique(mhw_season(:,8:9),'rows');
 
     for m = 1:size(loc_full,1)
@@ -105,14 +89,12 @@ for seasonal = 1:4
             mhw_ws(mhw_ws<0)=NaN;
             clim_ws(clim_ws<0)=NaN;
 
-            % 风速异常值 (m/s)
-
+            % 每场热浪只对事件内有观测的日期求平均。
             valwinds(loc)=nanmean(mhw_ws-clim_ws);
 
         end
 
-        %% Region1 Summer
-
+        % 越南近岸夏季
         if seasonal==2
 
             if ismember(loc_here(1),x1) && ismember(loc_here(2),y1)
@@ -125,8 +107,7 @@ for seasonal = 1:4
 
         end
 
-        %% Region2 Winter
-
+        % 吕宋近岸冬季
         if seasonal==4
 
             if ismember(loc_here(1),x2) && ismember(loc_here(2),y2)
@@ -143,14 +124,12 @@ for seasonal = 1:4
 
 end
 
-%% 去NaN
-
+%% 剔除缺测值
 Region1_WindEvent(isnan(Region1_WindEvent))=[];
 
 Region2_WindEvent(isnan(Region2_WindEvent))=[];
 
-%% 查看数量
-
+%% 有效事件数
 length(Region1_WindEvent)
 
 length(Region2_WindEvent)
